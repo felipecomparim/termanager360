@@ -9,3 +9,5 @@ dist/
 *.p12
 *.pfx
 .DS_Store
+
+resources/icon-mac.png
