@@ -1,0 +1,12 @@
+fazer um gerenciador de terminal focado a agentes, vai ser possivel add git bash, prompt e powershell.
+a idéia é q possa manter o controle numa barra lateral esquerda (modo explorer) onde sao listados, sao alternaveis por ctrl +tab (modo next/prev window, nao igual ao alt +tab do windows).
+
+e o modo matrix, que fica com os terminais em tiled, file: tiled.png
+no modo matrix ctrl + alt + setas vai pulando de terminal pra terminal.
+
+a mudança de modo fica em botoes no canto superior direito.
+
+toda vez q houver uma notificação de agente esperando emitir um som, e dar um alerta visual (notificação do windows, clicavel e q ja puxa aquele terminal). Além de ter o número em vermelho no ícone na barra de tarefas. 
+
+Pode fazer voltado a windows 10/11, usando  .net, ou o que for melhor pra gerenciar.
+veja a viabilidade de fazer pra macos numa futura versao.

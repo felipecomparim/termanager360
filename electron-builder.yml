@@ -1,0 +1,31 @@
+appId: com.termanager360.app
+productName: TerManager360
+directories:
+  buildResources: build
+# node-pty ships N-API prebuilds that work in Electron; no compiler needed.
+npmRebuild: false
+afterPack: scripts/after-pack.cjs
+files:
+  - out/**
+  - resources/icon.png
+  - package.json
+asarUnpack:
+  - node_modules/node-pty/**
+win:
+  target: nsis
+  icon: resources/icon.ico
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: TerManager360
+mac:
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+    - target: zip
+      arch: [arm64, x64]
+  artifactName: '${productName}-${version}-mac-${arch}.${ext}'
+  notarize: false
+  category: public.app-category.developer-tools
+  icon: resources/icon.png

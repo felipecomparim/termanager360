@@ -1,0 +1,64 @@
+name: Build macOS
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      signed:
+        description: Sign and notarize with Apple credentials
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build with ad-hoc signature
+        if: ${{ !inputs.signed }}
+        run: npm run build:mac:${{ matrix.arch }} -- --config.mac.identity=-
+      - name: Build signed and notarized app
+        if: ${{ inputs.signed }}
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for key in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!key}" ]; then echo "Missing secret: $key"; exit 1; fi
+          done
+          npm run build:mac:${{ matrix.arch }} -- --config.mac.notarize=true --config.forceCodeSigning=true
+      - name: Smoke test packaged native terminal
+        run: |
+          APP=$(find dist -maxdepth 2 -name '*.app' -type d -print -quit)
+          ELECTRON_RUN_AS_NODE=1 "$APP/Contents/MacOS/TerManager360" scripts/smoke-pty.cjs "$APP/Contents/Resources/app.asar"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TerManager360-mac-${{ matrix.arch }}
+          path: |
+            dist/*.dmg
+            dist/*.zip
+          if-no-files-found: error
+          retention-days: 14
