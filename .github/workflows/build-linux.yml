@@ -1,0 +1,42 @@
+name: Build Linux (Mint / Ubuntu / Debian)
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install system dependencies for build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libsecret-1-dev
+      - run: npm ci
+      - run: npm test
+      - name: Build packages (deb, AppImage, tar.gz)
+        run: npm run build:linux
+      - name: Smoke test packaged native terminal
+        run: |
+          DIST_DIR=dist/linux-unpacked
+          ELECTRON_RUN_AS_NODE=1 "$DIST_DIR/termanager360" scripts/smoke-pty.cjs "$DIST_DIR/resources/app.asar"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TerManager360-linux-x64
+          path: |
+            dist/*.deb
+            dist/*.AppImage
+            dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: 14

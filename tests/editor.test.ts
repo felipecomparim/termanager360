@@ -23,6 +23,10 @@ describe('detectVsCode', () => {
     expect(detectVsCode(probe('win32', { ProgramFiles: 'C:\\Program Files' }, [machine]))).toBe(machine)
   })
 
+  it('finds code on PATH on Linux', () => {
+    expect(detectVsCode(probe('linux', { PATH: '/usr/local/bin:/usr/bin' }, ['/usr/bin/code']))).toBe('/usr/bin/code')
+  })
+
   it('returns null when VS Code is missing', () => {
     expect(detectVsCode(probe('win32', { PATH: 'C:\\Windows' }, []))).toBeNull()
   })

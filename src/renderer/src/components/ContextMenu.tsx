@@ -67,7 +67,11 @@ export function ContextMenu(): React.JSX.Element | null {
       </li>
       <li>
         <button disabled={!cwd} title={cwd} onClick={run(() => void window.api.openFolder(cwd!))}>
-          {window.api.platform === 'darwin' ? 'Mostrar no Finder' : 'Abrir pasta no Explorer'}
+          {window.api.platform === 'darwin'
+            ? 'Mostrar no Finder'
+            : window.api.platform === 'win32'
+              ? 'Abrir pasta no Explorer'
+              : 'Abrir pasta'}
         </button>
       </li>
       <li>

@@ -29,3 +29,30 @@ mac:
   notarize: false
   category: public.app-category.developer-tools
   icon: resources/icon.png
+linux:
+  target:
+    - target: deb
+      arch: [x64]
+    - target: AppImage
+      arch: [x64]
+    - target: tar.gz
+      arch: [x64]
+  artifactName: '${productName}-${version}-linux-${arch}.${ext}'
+  category: Development;Utility
+  icon: resources/icon.png
+  synopsis: Gerenciador de terminais focado em agentes de IA
+  description: Gerenciador de terminais focado em agentes de IA (Matrix e Explorer)
+  desktop:
+    Name: TerManager360
+    Comment: Gerenciador de terminais focado em agentes de IA
+    Categories: Development;Utility;TerminalEmulator;
+    Terminal: false
+    StartupWMClass: termanager360
+deb:
+  packageCategory: utils
+  priority: optional
+  depends:
+    - libnotify4
+    - libxtst6
+    - libnss3
+    - libasound2

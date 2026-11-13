@@ -24,6 +24,7 @@ async function check(shell) {
 }
 
 ;(async () => {
-  await check('/bin/zsh')
-  await check('/bin/bash')
+  const { existsSync } = require('node:fs')
+  if (existsSync('/bin/zsh')) await check('/bin/zsh')
+  if (existsSync('/bin/bash')) await check('/bin/bash')
 })().catch(error => { console.error(error); process.exitCode = 1 })

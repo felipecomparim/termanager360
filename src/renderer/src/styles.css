@@ -65,7 +65,8 @@ button {
 }
 
 /* Leave room for the native window controls drawn by titleBarOverlay. */
-.platform-win32 .topbar {
+.platform-win32 .topbar,
+.platform-linux .topbar {
   padding-right: calc(100vw - env(titlebar-area-width, calc(100vw - 140px)) - env(titlebar-area-x, 0px) + 8px);
 }
 

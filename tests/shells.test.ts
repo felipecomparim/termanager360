@@ -45,6 +45,25 @@ describe('detectShells (Windows)', () => {
   })
 })
 
+describe('detectShells (Linux)', () => {
+  const linuxProbe = (files: string[], env: NodeJS.ProcessEnv = {}): ShellProbe => ({
+    platform: 'linux',
+    env,
+    exists: (p) => files.includes(p),
+    readRegistry: () => null
+  })
+
+  it('detects bash on Linux as default shell', () => {
+    const shells = detectShells(linuxProbe(['/bin/bash', '/usr/bin/bash']))
+    expect(shells[0]).toMatchObject({ id: 'bash', path: '/bin/bash' })
+  })
+
+  it('prioritizes SHELL environment variable when set', () => {
+    const shells = detectShells(linuxProbe(['/bin/bash', '/bin/zsh'], { SHELL: '/bin/zsh' }))
+    expect(shells[0]).toMatchObject({ id: 'zsh', path: '/bin/zsh' })
+  })
+})
+
 describe('resolveShell', () => {
   const shells = detectShells(probe([winPs, cmd]))
 

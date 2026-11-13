@@ -1,6 +1,7 @@
 {
   "name": "termanager360",
   "productName": "TerManager360",
+  "desktopName": "termanager360.desktop",
   "version": "0.1.0",
   "description": "Gerenciador de terminais focado em agentes de IA",
   "author": "Felipe Correa <felipe.correa@montreal.com.br>",
@@ -19,7 +20,12 @@
     "build:win": "npm run build && electron-builder --win",
     "build:mac": "sips -z 512 512 resources/icon.png --out resources/icon-mac.png && npm run build && electron-builder --mac --publish never --config.mac.icon=resources/icon-mac.png",
     "build:mac:arm64": "npm run build:mac -- --arm64",
-    "build:mac:x64": "npm run build:mac -- --x64"
+    "build:mac:x64": "npm run build:mac -- --x64",
+    "build:linux": "npm run build && electron-builder --linux",
+    "build:linux:deb": "npm run build && electron-builder --linux deb",
+    "build:linux:appimage": "npm run build && electron-builder --linux AppImage",
+    "build:linux:tar": "npm run build && electron-builder --linux tar.gz",
+    "build:linux:docker": "scripts/build-linux-docker.bat"
   },
   "dependencies": {
     "node-pty": "1.1.0"

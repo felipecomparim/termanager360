@@ -178,3 +178,62 @@ Use `Cmd+Shift+T/D/R/F` para criar, duplicar, renomear e buscar; `Cmd+C/V` para 
 O histórico fica em `~/Library/Application Support/termanager360/history/`. As configurações dos agentes usam `~/.claude`, `~/.codex` e `~/.gemini` em lugar de `%USERPROFILE%`.
 
 Limitação atual: a integração automática de diretório cobre bash; no zsh, a sessão restaura a pasta inicial, mas mudanças feitas com `cd` ainda dependem de o prompt do usuário emitir OSC 7. A validação visual e das notificações deve ser feita em um Mac real.
+
+## Linux (Linux Mint, Ubuntu, Debian)
+
+O TerManager360 é totalmente compatível com Linux Mint e distribuições derivadas de Debian/Ubuntu. Os formatos de distribuição suportados são o pacote nativo **`.deb`** (recomendado para Linux Mint) e o executável portátil **`.AppImage`**.
+
+### Pré-requisitos para compilar no Linux Mint
+
+```bash
+sudo apt update
+sudo apt install -y build-essential libsecret-1-dev
+```
+
+Certifique-se de usar a versão do Node informada no `.nvmrc` (Node 24).
+
+### Como gerar a dist (.deb e .AppImage)
+
+1. **Diretamente no Linux Mint:**
+   ```bash
+   npm ci
+   npm run build:linux          # Gera .deb, .AppImage e .tar.gz em dist/
+   # ou individualmente:
+   npm run build:linux:deb      # Apenas o instalador .deb
+   npm run build:linux:appimage # Apenas o executável .AppImage
+   ```
+
+2. **No Windows via Docker:**
+   Se tiver o Docker Desktop instalado, você pode compilar sem precisar de uma máquina Linux:
+   ```bash
+   npm run build:linux:docker
+   ```
+
+3. **Via GitHub Actions (CI/CD):**
+   O repositório inclui o workflow `.github/workflows/build-linux.yml`. Ele compila em runner `ubuntu-24.04`, testa a inicialização nativa do PTY e gera os artefatos para download direto na aba **Actions → Build Linux (Mint / Ubuntu / Debian)**.
+
+### Instalação no Linux Mint
+
+- **Pacote `.deb`:**
+  - Dê um duplo-clique no arquivo `TerManager360-0.1.0-linux-x64.deb` para abrir o Instalador de Pacotes do Linux Mint (GDebi) e clique em **Instalar Pacote**.
+  - Ou pelo terminal:
+    ```bash
+    sudo dpkg -i dist/TerManager360-0.1.0-linux-x64.deb
+    # Caso falte alguma dependência do sistema:
+    sudo apt-get install -f
+    ```
+  O aplicativo será adicionado ao Menu de Aplicativos na categoria **Desenvolvimento / Utilitários**.
+
+- **Executável `.AppImage`:**
+  ```bash
+  chmod +x dist/TerManager360-0.1.0-linux-x64.AppImage
+  ./dist/TerManager360-0.1.0-linux-x64.AppImage
+  ```
+
+### Integração e Atalhos no Linux Mint
+
+- **Atalhos:** `Ctrl+Shift+T` (novo terminal), `Ctrl+Shift+D` (duplicar), `Ctrl+Shift+R` (renomear), `Ctrl+Shift+F` (buscar), `Ctrl+Tab` / `Ctrl+Shift+Tab` (alternar abas), `Ctrl+Alt+setas` (navegar no modo Matrix).
+- **Copiar e Colar:** `Ctrl+Shift+C` (ou selecionar texto e `Ctrl+C`), `Ctrl+Shift+V` (colar).
+- **Shells:** O Bash (`/bin/bash`) é detectado como shell principal nativo do Mint, com suporte a Zsh (`/bin/zsh`) e respeito à variável de ambiente `$SHELL`.
+- **Notificações:** As notificações de agentes aguardando resposta usam o daemon `libnotify` nativo do ambiente de desktop (Cinnamon, MATE ou Xfce).
+- **Dados e Sessões:** As configurações e sessões ficam salvas em `~/.config/termanager360/sessions.json` e o histórico em `~/.config/termanager360/history/`.

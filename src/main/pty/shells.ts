@@ -89,12 +89,27 @@ function windowsShells(probe: ShellProbe): ShellInfo[] {
 
 function posixShells(probe: ShellProbe): ShellInfo[] {
   const shells: ShellInfo[] = []
-  for (const [id, label, paths] of [
-    ['zsh', 'zsh', ['/bin/zsh', '/usr/bin/zsh', '/opt/homebrew/bin/zsh']],
-    ['bash', 'bash', ['/bin/bash', '/usr/bin/bash', '/opt/homebrew/bin/bash']]
-  ] as const) {
+  const candidates =
+    probe.platform === 'darwin'
+      ? ([
+          ['zsh', 'zsh', ['/bin/zsh', '/usr/bin/zsh', '/opt/homebrew/bin/zsh']],
+          ['bash', 'bash', ['/bin/bash', '/usr/bin/bash', '/opt/homebrew/bin/bash']]
+        ] as const)
+      : ([
+          ['bash', 'bash', ['/bin/bash', '/usr/bin/bash']],
+          ['zsh', 'zsh', ['/bin/zsh', '/usr/bin/zsh', '/usr/local/bin/zsh']]
+        ] as const)
+  for (const [id, label, paths] of candidates) {
     const path = paths.find((p) => probe.exists(p))
     if (path) shells.push({ id, label, path, args: ['-l'] })
+  }
+  const defaultShell = probe.env.SHELL
+  if (defaultShell) {
+    const idx = shells.findIndex((s) => s.path === defaultShell)
+    if (idx > 0) {
+      const [favored] = shells.splice(idx, 1)
+      shells.unshift(favored)
+    }
   }
   return shells
 }
