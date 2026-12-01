@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import type { ViewMode } from '@shared/types'
 import { useStore } from '../state/store'
@@ -14,6 +15,16 @@ export function TopBar(): React.JSX.Element {
   const active = useStore((s) => s.terminals.find((t) => t.id === s.activeId))
   const pending = useStore(useShallow((s) => s.terminals.filter((t) => t.attention)))
   const setActive = useStore((s) => s.setActive)
+  const newestFirst = useStore((s) => s.newestFirst)
+  const setNewestFirst = useStore((s) => s.setNewestFirst)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+
+  useEffect(() => {
+    if (!settingsOpen) return
+    const onKeyDown = (e: KeyboardEvent): void => { if (e.key === 'Escape') setSettingsOpen(false) }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [settingsOpen])
 
   return (
     <header className="topbar">
@@ -39,6 +50,9 @@ export function TopBar(): React.JSX.Element {
             {pending.length} aguardando
           </button>
         )}
+        <button className="icon-button settings-button" title="Configurações" aria-label="Configurações" onClick={() => setSettingsOpen(true)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.7 2.8h4.6l.6 2.2a7.5 7.5 0 0 1 1.7 1l2.1-.8 2.3 4-1.7 1.5a7.8 7.8 0 0 1 0 2l1.7 1.5-2.3 4-2.1-.8a7.5 7.5 0 0 1-1.7 1l-.6 2.2H9.7l-.6-2.2a7.5 7.5 0 0 1-1.7-1l-2.1.8-2.3-4 1.7-1.5a7.8 7.8 0 0 1 0-2L3 9.2l2.3-4 2.1.8a7.5 7.5 0 0 1 1.7-1z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
         <div className="segmented" role="tablist">
           {MODES.map((m) => (
             <button
@@ -54,6 +68,12 @@ export function TopBar(): React.JSX.Element {
           ))}
         </div>
       </div>
+      {settingsOpen && <div className="settings-backdrop" onMouseDown={() => setSettingsOpen(false)}>
+        <section className="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title" onMouseDown={(e) => e.stopPropagation()}>
+          <div className="settings-title"><h2 id="settings-title">Configurações</h2><button className="icon-button" title="Fechar" onClick={() => setSettingsOpen(false)}>×</button></div>
+          <label className="settings-option">Mais novo no topo <input type="checkbox" checked={newestFirst} onChange={(e) => setNewestFirst(e.target.checked)} /></label>
+        </section>
+      </div>}
     </header>
   )
 }

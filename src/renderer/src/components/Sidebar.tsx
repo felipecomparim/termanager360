@@ -46,7 +46,7 @@ function NewTerminalMenu(): React.JSX.Element {
   )
 }
 
-function SidebarItem({ terminal, active }: { terminal: TerminalState; active: boolean }): React.JSX.Element {
+function SidebarItem({ terminal, active, sortable }: { terminal: TerminalState; active: boolean; sortable: boolean }): React.JSX.Element {
   const { setActive, setRenaming, openContextMenu, reorder, closeTerminal } = useStore.getState()
   const editing = useStore((s) => s.renaming?.id === terminal.id && s.renaming.place === 'sidebar')
   const [dragOver, setDragOver] = useState(false)
@@ -58,7 +58,7 @@ function SidebarItem({ terminal, active }: { terminal: TerminalState; active: bo
   return (
     <li
       className={classes}
-      draggable={!editing}
+      draggable={!editing && sortable}
       onClick={() => setActive(terminal.id)}
       onDoubleClick={() => setRenaming(terminal.id, 'sidebar')}
       onContextMenu={(e) => {
@@ -70,7 +70,7 @@ function SidebarItem({ terminal, active }: { terminal: TerminalState; active: bo
         e.dataTransfer.effectAllowed = 'move'
       }}
       onDragOver={(e) => {
-        if (!e.dataTransfer.types.includes('text/x-terminal-id')) return
+        if (!sortable || !e.dataTransfer.types.includes('text/x-terminal-id')) return
         e.preventDefault()
         setDragOver(true)
       }}
@@ -78,7 +78,7 @@ function SidebarItem({ terminal, active }: { terminal: TerminalState; active: bo
       onDrop={(e) => {
         e.preventDefault()
         setDragOver(false)
-        reorder(e.dataTransfer.getData('text/x-terminal-id'), terminal.id)
+        if (sortable) reorder(e.dataTransfer.getData('text/x-terminal-id'), terminal.id)
       }}
       title={terminal.attentionMessage ?? terminal.cwd}
     >
@@ -105,24 +105,48 @@ export function Sidebar(): React.JSX.Element {
   const terminals = useStore((s) => s.terminals)
   const activeId = useStore((s) => s.activeId)
   const reorder = useStore((s) => s.reorder)
+  const newestFirst = useStore((s) => s.newestFirst)
+  const mode = useStore((s) => s.mode)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const searchRef = useRef<HTMLInputElement>(null)
+  const automatic = mode === 'explorer' && newestFirst
+  const visible = (mode === 'explorer' ? [...terminals].sort((a, b) =>
+    Number(b.attention) - Number(a.attention) || (newestFirst ? (b.lastResponseAt ?? 0) - (a.lastResponseAt ?? 0) : 0) || terminals.indexOf(a) - terminals.indexOf(b)
+  ) : terminals).filter((t) => mode !== 'explorer' || !query ||
+    [t.name, t.title, t.cwd].some((value) => value?.toLocaleLowerCase().includes(query.toLocaleLowerCase())))
+
+  useEffect(() => {
+    if (searchOpen) searchRef.current?.focus()
+  }, [searchOpen])
 
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
         <span>Terminais</span>
-        <NewTerminalMenu />
+        <div className="sidebar-header-actions">
+          {mode === 'explorer' && <button className="icon-button" title="Buscar terminais" aria-label="Buscar terminais" onClick={() => { setSearchOpen(!searchOpen); setQuery('') }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+          </button>}
+          <NewTerminalMenu />
+        </div>
       </div>
+      {mode === 'explorer' && searchOpen && <div className="sidebar-search">
+        <input ref={searchRef} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { setSearchOpen(false); setQuery('') } }} placeholder="Buscar terminais" aria-label="Buscar terminais" />
+        <button className="icon-button small" title="Fechar busca" onClick={() => { setSearchOpen(false); setQuery('') }}>×</button>
+      </div>}
       <ul
         className="sidebar-list"
-        onDragOver={(e) => e.preventDefault()}
+        onDragOver={(e) => { if (!automatic) e.preventDefault() }}
         onDrop={(e) => {
           if (e.target !== e.currentTarget) return
-          reorder(e.dataTransfer.getData('text/x-terminal-id'), null)
+          if (!automatic) reorder(e.dataTransfer.getData('text/x-terminal-id'), null)
         }}
       >
-        {terminals.map((t) => (
-          <SidebarItem key={t.id} terminal={t} active={t.id === activeId} />
+        {visible.map((t) => (
+          <SidebarItem key={t.id} terminal={t} active={t.id === activeId} sortable={!automatic && !query} />
         ))}
+        {query && visible.length === 0 && <li className="sidebar-empty muted">Nenhum terminal encontrado</li>}
       </ul>
       <div className="sidebar-footer muted">Ctrl+Tab · Ctrl+Shift+Tab</div>
     </aside>

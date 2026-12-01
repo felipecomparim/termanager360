@@ -42,12 +42,6 @@ linux:
   icon: resources/icon.png
   synopsis: Gerenciador de terminais focado em agentes de IA
   description: Gerenciador de terminais focado em agentes de IA (Matrix e Explorer)
-  desktop:
-    Name: TerManager360
-    Comment: Gerenciador de terminais focado em agentes de IA
-    Categories: Development;Utility;TerminalEmulator;
-    Terminal: false
-    StartupWMClass: termanager360
 deb:
   packageCategory: utils
   priority: optional

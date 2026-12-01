@@ -29,6 +29,7 @@ export interface PersistedState {
   mode: ViewMode
   activeId: string | null
   sidebarCollapsed: boolean
+  newestFirst?: boolean
   window?: WindowBounds
   sessions: SessionInfo[]
 }

@@ -51,6 +51,7 @@ interface Handle {
 }
 
 const handles = new Map<string, Handle>()
+const lastResponseUpdate = new Map<string, number>()
 let listenersReady = false
 
 function ensureGlobalListeners(): void {
@@ -61,6 +62,11 @@ function ensureGlobalListeners(): void {
     if (!handle) return
     handle.term.write(data)
     handle.dirty = true
+    const now = Date.now()
+    if (useStore.getState().newestFirst && now - (lastResponseUpdate.get(id) ?? 0) > 500) {
+      lastResponseUpdate.set(id, now)
+      useStore.getState().markResponse(id)
+    }
   })
   window.api.pty.onExit(({ id, exitCode }) => {
     const handle = handles.get(id)
@@ -202,6 +208,7 @@ export function disposeTerminal(id: string): void {
   const handle = handles.get(id)
   if (!handle) return
   handles.delete(id)
+  lastResponseUpdate.delete(id)
   handle.resizeObserver.disconnect()
   window.api.pty.kill(id)
   handle.term.dispose()

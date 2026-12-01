@@ -11,6 +11,7 @@ export interface TerminalState extends SessionInfo {
   exitCode?: number
   attention: boolean
   attentionMessage?: string
+  lastResponseAt?: number
 }
 
 /** Where a terminal's name is shown: the sidebar list or the Matrix tile header. */
@@ -25,12 +26,13 @@ interface AppState {
   activeId: string | null
   mode: ViewMode
   sidebarCollapsed: boolean
+  newestFirst: boolean
   findOpen: boolean
   /** Terminal whose name is being edited inline, and where (only one editor may exist, or they fight over focus). */
   renaming: { id: string; place: NamePlace } | null
   contextMenu: { id: string; place: NamePlace; x: number; y: number } | null
 
-  init(shells: ShellInfo[], terminals: SessionInfo[], activeId: string | null, mode: ViewMode, sidebarCollapsed: boolean): void
+  init(shells: ShellInfo[], terminals: SessionInfo[], activeId: string | null, mode: ViewMode, sidebarCollapsed: boolean, newestFirst?: boolean): void
   addTerminal(shellId?: ShellId): string | null
   duplicateTerminal(id: string): string | null
   closeTerminal(id: string): void
@@ -41,6 +43,8 @@ interface AppState {
   reorder(id: string, beforeId: string | null): void
   setMode(mode: ViewMode): void
   toggleSidebar(): void
+  setNewestFirst(enabled: boolean): void
+  markResponse(id: string): void
   setFindOpen(open: boolean): void
   setRenaming(id: string | null, place?: NamePlace): void
   openContextMenu(id: string, place: NamePlace, x: number, y: number): void
@@ -80,11 +84,12 @@ export const useStore = create<AppState>((set, get) => ({
   activeId: null,
   mode: 'explorer',
   sidebarCollapsed: false,
+  newestFirst: true,
   findOpen: false,
   renaming: null,
   contextMenu: null,
 
-  init(shells, sessions, activeId, mode, sidebarCollapsed) {
+  init(shells, sessions, activeId, mode, sidebarCollapsed, newestFirst) {
     const terminals = sessions.map<TerminalState>((s) => ({ ...s, seq: seq++, attention: false }))
     set({
       ready: true,
@@ -92,6 +97,7 @@ export const useStore = create<AppState>((set, get) => ({
       terminals,
       mode,
       sidebarCollapsed,
+      newestFirst: newestFirst ?? true,
       activeId: terminals.some((t) => t.id === activeId) ? activeId : (terminals[0]?.id ?? null)
     })
   },
@@ -179,6 +185,17 @@ export const useStore = create<AppState>((set, get) => ({
 
   toggleSidebar() {
     set({ sidebarCollapsed: !get().sidebarCollapsed })
+  },
+
+  setNewestFirst(enabled) {
+    set({ newestFirst: enabled })
+  },
+
+  markResponse(id) {
+    const terminals = get().terminals
+    if (terminals.some((t) => t.id === id)) {
+      set({ terminals: terminals.map((t) => t.id === id ? { ...t, lastResponseAt: Date.now() } : t) })
+    }
   },
 
   setFindOpen(open) {

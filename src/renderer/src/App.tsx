@@ -14,7 +14,7 @@ function useBootstrap(): void {
     void Promise.all([window.api.listShells(), window.api.session.load()]).then(([shells, saved]) => {
       if (cancelled) return
       const store = useStore.getState()
-      store.init(shells, saved.sessions, saved.activeId, saved.mode, saved.sidebarCollapsed)
+      store.init(shells, saved.sessions, saved.activeId, saved.mode, saved.sidebarCollapsed, saved.newestFirst)
       if (saved.sessions.length === 0) store.addTerminal()
     })
     void window.api.editor.available().then((editorAvailable) => useStore.setState({ editorAvailable }))
@@ -28,11 +28,16 @@ function useBootstrap(): void {
     () =>
       useStore.subscribe((s, prev) => {
         if (!s.ready) return
-        if (s.terminals === prev.terminals && s.mode === prev.mode && s.activeId === prev.activeId && s.sidebarCollapsed === prev.sidebarCollapsed) return
+        if (s.terminals === prev.terminals && s.mode === prev.mode && s.activeId === prev.activeId && s.sidebarCollapsed === prev.sidebarCollapsed && s.newestFirst === prev.newestFirst) return
+        if (s.mode === prev.mode && s.activeId === prev.activeId && s.sidebarCollapsed === prev.sidebarCollapsed && s.newestFirst === prev.newestFirst && s.terminals.length === prev.terminals.length && s.terminals.every((t, i) => {
+          const old = prev.terminals[i]
+          return t.id === old.id && t.name === old.name && t.shellId === old.shellId && t.cwd === old.cwd
+        })) return
         window.api.session.save({
           mode: s.mode,
           activeId: s.activeId,
           sidebarCollapsed: s.sidebarCollapsed,
+          newestFirst: s.newestFirst,
           sessions: s.terminals.map(({ id, name, shellId, cwd }) => ({ id, name, shellId, cwd }))
         })
       }),
